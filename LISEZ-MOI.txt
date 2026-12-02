@@ -1,0 +1,57 @@
+SERVEUSE — VERSION MOBILE PWA
+=============================
+
+Le jeu Flash original est conservé. Ruffle l'exécute dans le navigateur.
+Le cadre utilise le ratio natif 620 x 340 : l'image n'est ni étirée ni rognée.
+En mode PWA installé ou plein écran, les barres de l'interface disparaissent.
+
+FICHIERS
+--------
+- index.html             Interface mobile et lecteur Ruffle
+- serveuse.swf           Jeu Flash original
+- ruffle/                Moteur Ruffle Self-Hosted (à fournir séparément)
+- manifest.webmanifest   Configuration installable PWA
+- sw.js                  Cache hors ligne
+- icon-192.png / 512    Icônes de l'application
+
+1) AJOUTER RUFFLE
+-----------------
+Télécharger le paquet officiel « Self Hosted » : https://ruffle.rs/downloads
+Décompresser les fichiers du paquet dans le dossier ./ruffle/.
+Vérifier que ./ruffle/ruffle.js existe directement à cet emplacement et garder
+avec lui tous les fichiers JS/WASM du même paquet, sans les renommer.
+
+2) TEST LOCAL SUR PC
+--------------------
+Dans ce dossier, ouvrir CMD puis lancer :
+    py -m http.server 8000
+Ouvrir http://localhost:8000
+Ne pas ouvrir index.html directement en file://.
+
+3) INSTALLATION PWA ET HORS LIGNE
+---------------------------------
+Pour installer la PWA sur un téléphone, publier le dossier complet sur une
+adresse HTTPS (un serveur HTTP local sur le PC ne suffit pas pour l'installation
+PWA sur un téléphone). Ouvrir cette adresse sur le téléphone avec Internet,
+laisser le jeu démarrer et attendre quelques instants que les ressources Ruffle
+soient chargées et mises en cache. Recharger une fois la page, puis :
+- Android / Chrome : menu ⋮ > Installer l'application (ou Ajouter à l'écran
+  d'accueil selon le navigateur).
+- iPhone / Safari : Partager > Sur l'écran d'accueil.
+
+Après la première visite complète, le service worker conserve en cache le site,
+le SWF et les ressources Ruffle chargées depuis la même origine. Tester le mode
+avion avant de considérer l'installation hors ligne comme validée.
+
+IMPORTANT
+---------
+- Le SWF original n'est pas modifié.
+- Le tactile par simple clic a été testé et fonctionne sur le téléphone.
+- Le panoramique du décor au doigt n'est pas encore implémenté.
+- Le cache hors ligne ne peut être considéré fiable qu'après un test réel en
+  mode avion sur chaque appareil/navigateur.
+- iOS peut ignorer le verrouillage d'orientation demandé par le manifeste :
+  tourner l'appareil en paysage reste nécessaire.
+
+Ruffle : https://ruffle.rs/
+Documentation : https://github.com/ruffle-rs/ruffle/tree/master/web/packages/selfhosted

@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Serveuse — jeu Flash",
+  "short_name": "Serveuse",
+  "description": "Version mobile hors ligne du jeu Flash Serveuse.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
