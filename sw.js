@@ -1,4 +1,4 @@
-const CACHE = 'serveuse-mobile-v2';
+const CACHE = 'serveuse-mobile-v3-16x9';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './serveuse.swf',
   './icon-192.png', './icon-512.png', './ruffle/ruffle.js'
