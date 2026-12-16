@@ -1,4 +1,4 @@
-const CACHE = 'serveuse-mobile-v2';
+const CACHE = 'serveuse-mobile-touch-bridge-v3';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './serveuse.swf',
   './icon-192.png', './icon-512.png', './ruffle/ruffle.js'

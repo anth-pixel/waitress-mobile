@@ -66,7 +66,57 @@
       player.style.height = '100%';
       player.setAttribute('aria-label', 'Jeu Serveuse');
       host.appendChild(player);
-      player.ruffle().load('./serveuse.swf');
+      let swfReady = false;
+      player.ruffle().load({ url: './serveuse.swf', allowScriptAccess: true })
+        .then(() => { swfReady = true; })
+        .catch(err => console.error('Chargement du jeu :', err));
+
+      // Touch-only camera bridge. Mouse dragging remains handled by the original
+      // ActionScript listener, so desktop behaviour is retained.
+      const stageWidth = 620;
+      let touchGesture = null;
+      let touchPointerId = null;
+      const callAS = (name, ...args) => {
+        if (!swfReady) return undefined;
+        try { return player.ruffle().callExternalInterface(name, ...args); }
+        catch (err) { console.warn('Pont tactile Ruffle :', err); return undefined; }
+      };
+      const toStage = (event) => {
+        const rect = player.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) * stageWidth / rect.width,
+          y: (event.clientY - rect.top) * 340 / rect.height
+        };
+      };
+      player.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch' || !swfReady) return;
+        const p = toStage(event);
+        const canStart = callAS('waitressCanStartTouchPan', p.x, p.y);
+        if (canStart !== true) return;
+        event.preventDefault();
+        touchPointerId = event.pointerId;
+        touchGesture = { startX: p.x, startY: p.y, moved: false };
+        callAS('waitressSetTouchInputActive', true);
+        callAS('waitressBeginTouchPan', p.x);
+        try { player.setPointerCapture(event.pointerId); } catch (_) {}
+      }, { capture: true });
+      player.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'touch' || event.pointerId !== touchPointerId || !touchGesture) return;
+        event.preventDefault();
+        const p = toStage(event);
+        const deltaX = p.x - touchGesture.startX;
+        if (Math.abs(deltaX) > 6) touchGesture.moved = true;
+        if (touchGesture.moved) callAS('waitressMoveTouchCamera', deltaX);
+      }, { capture: true });
+      const endTouchPan = (event) => {
+        if (event.pointerId !== touchPointerId) return;
+        if (event.cancelable) event.preventDefault();
+        touchGesture = null;
+        touchPointerId = null;
+        callAS('waitressSetTouchInputActive', false);
+      };
+      player.addEventListener('pointerup', endTouchPan, { capture: true });
+      player.addEventListener('pointercancel', endTouchPan, { capture: true });
       document.getElementById('fullscreen').addEventListener('click', async () => {
         try {
           if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
